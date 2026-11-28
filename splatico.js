@@ -82,8 +82,8 @@
             name: { label: 'Name', type: 'text', value: values.name },
             id: { label: 'ID', type: 'text', value: values.id },
         };
-        if (isAsset()) fields.collision = { label: 'Players collide with it', type: 'checkbox', value: values.collision !== false };
-        if (isAsset()) fields.wallMount = { label: 'Sticks to walls', type: 'select', value: values.wallMount || 'none',
+        if (isAsset()) fields.collision = { label: 'Player Collision?', type: 'checkbox', value: values.collision !== false };
+        if (isAsset()) fields.wallMount = { label: 'Wall attachment?', type: 'select', value: values.wallMount || 'none',
             options: Object.fromEntries(Object.entries(WALL_MOUNTS).map(([key, [label]]) => [key, label])) };
         return fields;
     }
@@ -235,8 +235,6 @@
         const asset = isAsset();
         new Dialog({ id: 'splatico_export', title: 'Export Splatico ' + (asset ? 'Asset' : 'Prop'),
             form: form(defaults()),
-            lines: [asset ? `Size in game: ${modelSize().map(n => Number(n.toFixed(3))).join(' x ')} metres. Placement size is calculated automatically. Seats: ${seats().length} (Tools → Add Seats).`
-                : 'Add an animation.'],
             async onConfirm(data) {
                 try {
                     const content = await compile(data);

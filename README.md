@@ -27,11 +27,11 @@ Textures panel and choose **Render Mode → Emissive**.
 
 ## Asset Collision
 
-To disable collision on your asset, at export untick the **Players collide with it** checkbox. This is useful for assets you wish players, props etc to walk through.
+To disable collision on your asset, at export untick the **Player Collision?** checkbox. This is useful for assets you wish players, props etc to walk through.
 
 ## Wall assets
 
-To attach your asset to walls, choose **Yes** under **Sticks to walls** at export.
+To attach your asset to walls, choose **Yes** under **Wall attachment?** at export.
 
 ## Seats
 
