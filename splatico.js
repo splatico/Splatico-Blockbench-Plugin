@@ -1,4 +1,3 @@
-/* Splatico Blockbench plugin. Install this file with Plugins > Load Plugin from File. */
 (function () {
     'use strict';
     const owned = [];
@@ -74,7 +73,8 @@
     function defaults() {
         return { name: Project.name || (isAsset() ? 'Wooden Chair' : 'Wooden Crate'),
             id: Project.splatico_id || 'wooden_' + (isAsset() ? 'chair' : 'crate'),
-            collision: Project.splatico_collision !== false };
+            collision: Project.splatico_collision !== false,
+            wallMount: WALL_MOUNTS[Project.splatico_wall_mount] ? Project.splatico_wall_mount : 'none' };
     }
 
     function form(values) {
@@ -82,8 +82,9 @@
             name: { label: 'Name', type: 'text', value: values.name },
             id: { label: 'ID', type: 'text', value: values.id },
         };
-        // Grass, flowers and other foliage should be walk-through, so players do not snag on them.
         if (isAsset()) fields.collision = { label: 'Players collide with it', type: 'checkbox', value: values.collision !== false };
+        if (isAsset()) fields.wallMount = { label: 'Sticks to walls', type: 'select', value: values.wallMount || 'none',
+            options: Object.fromEntries(Object.entries(WALL_MOUNTS).map(([key, [label]]) => [key, label])) };
         return fields;
     }
 
@@ -91,6 +92,7 @@
         Project.name = data.name.trim();
         Project.splatico_id = data.id;
         if (isAsset()) Project.splatico_collision = data.collision !== false;
+        if (isAsset()) Project.splatico_wall_mount = WALL_MOUNTS[data.wallMount] ? data.wallMount : 'none';
     }
 
     async function compile(data = defaults()) {
@@ -122,6 +124,8 @@
         const manifest = { schema: 1, kind: asset ? 'core_asset' : 'prop', id: data.id, displayName: data.name.trim() };
         if (asset) { manifest.gridSize = grid; manifest.model = data.id + '.glb'; }
         if (asset && data.collision === false) manifest.collision = false;
+        const wallMount = asset ? WALL_MOUNTS[data.wallMount]?.[1] : undefined;
+        if (wallMount !== undefined) manifest.wallMount = wallMount;
         if (asset && seats().length) manifest.seats = manifestSeats();
         zip.file(asset ? data.id + '.manifest.json' : 'manifest.json', JSON.stringify(manifest, null, 2));
         zip.file(asset ? data.id + '.glb' : 'model.glb', glb);
@@ -129,6 +133,8 @@
     }
 
     const EMISSIVE_TAG = 'splatico_emissive:';
+
+    const WALL_MOUNTS = { none: ['No'], yes: ['Yes', true] };
 
     const FACINGS = { north: ['Front (-Z)', 0], south: ['Back (+Z)', 180], west: ['-X', 90], east: ['+X', -90] };
     const seats = () => Array.isArray(Project.splatico_seats) ? Project.splatico_seats : [];
@@ -245,7 +251,6 @@
     function template(asset) {
         Project.texture_width = Project.texture_height = 16;
         updateProjectResolution();
-        // Embedded copies of the game's existing crate and chair textures.
         const source = asset ? "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABCUlEQVR4AYSSPYpCMRSFQ4qpBWeY2cBUNnba6WZcg5uxdCHaWVpoZS0oKljbKF/gC5fgH3ze5Nz78nIOL2/m0/snZpPBy5l8vZwSpOaHJofjrXTdx5o73Z8ETOy26ySnw77o9P5+v2jXPZrk1XKR5HK+lkH/PIy9M1R1ah6OxgkYov73+qkFPRL7NYN3PvXMSyLoNYN3PvXLw1xbyKlkgND97tQA2eM1ggYcImRWMoieXEfPrNV5yDV6zQA/4hus6tQ2q5qBPqk8yHUFr+jQZpUdokbPXJWDhD6wj3NZP1Q8CYNoLfatmcEIPqH1ivaMcgBXE/22XvH/jPId4Fe4DYfF7yJ6Zk1fHgAAAP//xQnrBgAAAAZJREFUAwA9iHJYI7zDmAAAAABJRU5ErkJggg==" : "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA6ElEQVR4AaRSOwrCQBBdtrAOxGDA2srGziN4D8EziMewt7T3Eh7AwlTWghgDuUHMG3jJ7CiyEvHN7+18iT/tVs0/uB63zXm/Fhw2y8bP5gtHFMVT7CyfOvyqVy0+efiIA0maQTkvshW34tLK/o8kepZDvK5KqL6AeJGifNy7l90EuiNY3dVy4ImuAAL5ZATldAcJGMEbIRwUQCAWH0fUibqDjms7OKLeVz/Stn3DNWUFeySSuoC1OaUUsOQ33zbhG4/RiHScONgk6SMGwCdHHXzK6PILHJvJKBi9Aq/OZOroAkywenCBNwAAAP//D4hfrQAAAAZJREFUAwDmLG+hN5UuGAAAAABJRU5ErkJggg==";
         const texture = new Texture({ name: asset ? 'wood.png' : 'crate_wood_16.png' }).fromDataURL(source).add(false);
         const root = new Group({ name: 'root', origin: [0, 0, 0] }).init();
@@ -303,7 +308,7 @@
 
     Plugin.register('splatico', {
         title: 'Splatico', author: 'Splatico', description: 'Create props and assets for Splatico.',
-        icon: 'view_in_ar', version: '1.0.8', min_version: '5.0.0', variant: 'both',
+        icon: 'view_in_ar', version: '1.0.9', min_version: '5.0.0', variant: 'both',
         onload() {
             Language.addTranslations('en', { 'format_category.splatico': 'Splatico' });
             originalTextureDialog = TextureGenerator.addBitmapDialog;
@@ -319,6 +324,7 @@
             TextureGenerator.addBitmapDialog = splaticoTextureDialog;
             owned.push(new Property(ModelProject, 'string', 'splatico_id', { default: '' }));
             owned.push(new Property(ModelProject, 'boolean', 'splatico_collision', { default: true }));
+            owned.push(new Property(ModelProject, 'string', 'splatico_wall_mount', { default: 'none' }));
             owned.push(new Property(ModelProject, 'array', 'splatico_seats', { default: [] }));
             for (const asset of [false, true]) {
                 const id = asset ? 'splatico_asset' : 'splatico_prop';

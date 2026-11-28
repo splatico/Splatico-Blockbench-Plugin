@@ -29,6 +29,10 @@ Textures panel and choose **Render Mode → Emissive**.
 
 To disable collision on your asset, at export untick the **Players collide with it** checkbox. This is useful for assets you wish players, props etc to walk through.
 
+## Wall assets
+
+To attach your asset to walls, choose **Yes** under **Sticks to walls** at export.
+
 ## Seats
 
 Players can use the interact keybind to sit on surfaces. Select your surface in and navigate to **Tools → Add Seats on Selected Cubes**
